@@ -136,6 +136,27 @@ def music_loop(seconds=24):
         out[i] = out[i] * u + out[-cross + i] * (1 - u)
     return out
 
+def cosmic_drone_loop(seconds=36):
+    """A clean, beatless deep-space drone for the game background."""
+    count = int(RATE * seconds)
+    out = [0.0] * count
+    for i in range(count):
+        t = i / RATE
+        phase = 2 * math.pi * t / seconds
+        root = 73.416 + math.sin(phase) * 1.1
+        swell = .64 + .36 * math.sin(phase - math.pi / 2)
+        low = math.sin(2 * math.pi * root * t) * .105
+        sub = math.sin(2 * math.pi * root * .5 * t) * .048
+        fifth = math.sin(2 * math.pi * (root * 1.498 + math.sin(phase * 2) * .28) * t) * .036
+        shimmer = math.sin(2 * math.pi * (root * 4.01 + math.sin(phase * 3) * .6) * t) * .014
+        beacon = math.sin(2 * math.pi * (220 + math.sin(phase * 4) * 12) * t) * (.006 + .012 * max(0, math.sin(phase * 2)))
+        out[i] = math.tanh((low + sub + fifth + shimmer + beacon) * swell) * .72
+    cross = int(RATE * .08)
+    for i in range(cross):
+        u = i / cross
+        out[i] = out[i] * u + out[-cross + i] * (1 - u)
+    return out
+
 def mix_preview(music, effects):
     length = int(RATE * 12)
     out = [music[i % len(music)] * .72 for i in range(length)]
@@ -153,10 +174,12 @@ shatter = gem_shatter()
 bomb = bomb_ring()
 reward = upgrade()
 music = music_loop()
+drone = cosmic_drone_loop()
 write_wav("gem-impact-v14.wav", hit)
 write_wav("gem-shatter-v14.wav", shatter)
 write_wav("bomb-ring-v14.wav", bomb)
 write_wav("upgrade-v14.wav", reward)
 write_wav("crystal-storm-loop-v14.wav", music)
+write_wav("cosmic-drone-v14.wav", drone)
 write_wav("coreball-v14-audio-preview.wav", mix_preview(music, {"hit": hit, "shatter": shatter, "bomb": bomb, "upgrade": reward}))
 print("Generated original V14 audio into", OUT)
