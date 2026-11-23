@@ -1,43 +1,47 @@
-/* Small, reusable image sprites: color is derived exclusively from current HP. */
+/* Fal-generated, individually cut game gemstones. 2D art with a 3D finish. */
 (()=>{
-const hues=[[.52,.59,.67],[1,1,1],[.08,.88,.58],[.05,.59,1],[.66,.24,1],[1,.62,.13],[1,.16,.47],[.29,.25,.39],[.025,.028,.035],[.03,.025,.015]];
+'use strict';
+window.COREBALL_USE_FAL_GEMS=true;
 const size=128;
-const rimOffsets=[[-5,0],[5,0],[0,-5],[0,5],[-4,-4],[4,-4],[-4,4],[4,4]];
 const edgeColors=[[128,164,201],[232,247,255],[57,255,183],[76,196,255],[188,124,255],[255,193,92],[255,112,167],[134,117,177],[208,222,240],[245,190,80]];
-window.COREBALL_GLOWS=edgeColors.map((color,tier)=>{
+// This order is gameplay language: grey, white, green, blue, purple, orange,
+// red, then black/high-threat variants. Shape varies independently of HP.
+const tierColors=[[.52,.59,.67],[1,1,1],[.08,.88,.58],[.05,.59,1],[.66,.24,1],[1,.62,.13],[1,.16,.47],[.29,.25,.39],[.07,.08,.12],[.025,.02,.04]];
+const names=['white-diamond','sapphire-diamond','amethyst-round','ruby-pear','champagne-round','ice-emerald'];
+const variants=[
+ [0,1,2,5], [0,1,5,4], [1,5,0,2], [1,5,2,0],
+ [2,3,1,5], [4,3,2,0], [3,4,2,1], [2,4,3,5],
+ [0,1,2,5], [4,3,2,0]
+];
+window.COREBALL_GLOWS=edgeColors.map((color=>{
  const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d'),rgb=color.join(','),light=ctx.createRadialGradient(48,48,0,48,48,48);
- if(tier>=8){
-  light.addColorStop(0,'rgba(0,0,0,.98)');light.addColorStop(.34,'rgba(0,0,0,.92)');light.addColorStop(.58,'rgba(0,0,0,.65)');light.addColorStop(.76,'rgba('+rgb+',.23)');light.addColorStop(1,'rgba('+rgb+',0)');
- }else{
-  light.addColorStop(0,'rgba('+rgb+',.12)');light.addColorStop(.38,'rgba('+rgb+',.48)');light.addColorStop(.64,'rgba('+rgb+',.24)');light.addColorStop(1,'rgba('+rgb+',0)');
- }
- ctx.fillStyle=light;ctx.fillRect(0,0,96,96);
- if(tier>=8){ctx.save();ctx.translate(48,48);ctx.strokeStyle='rgba('+rgb+',.48)';ctx.shadowColor='rgb('+rgb+')';ctx.shadowBlur=5;ctx.lineWidth=1.8;for(let i=0;i<6;i++){ctx.save();ctx.rotate(i*Math.PI/3);ctx.beginPath();ctx.moveTo(-7,-12);ctx.bezierCurveTo(-24,-15,-31,-31,-9,-41);ctx.stroke();ctx.restore();}ctx.restore();}
- return c;
-});
-window.COREBALL_JEWELS=hues.map(()=>Array.from({length:4},()=>{const c=document.createElement('canvas');c.width=c.height=size;return c}));
-const atlas=new Image();
-window.COREBALL_ART_READY=new Promise((resolve,reject)=>{atlas.onload=()=>{
- const cellW=atlas.naturalWidth/2,cellH=atlas.naturalHeight/2;
- for(let v=0;v<4;v++){
-  const src=document.createElement('canvas');src.width=src.height=size;const sc=src.getContext('2d',{willReadFrequently:true});sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';sc.drawImage(atlas,(v%2)*cellW,Math.floor(v/2)*cellH,cellW,cellH,0,0,size,size);const original=sc.getImageData(0,0,size,size);
-  for(let t=0;t<hues.length;t++){
-   const c=window.COREBALL_JEWELS[t][v],ctx=c.getContext('2d'),out=ctx.createImageData(size,size),rgb=hues[t];
-   for(let i=0;i<original.data.length;i+=4){const a=original.data[i+3];if(!a)continue;const l=(original.data[i]*.25+original.data[i+1]*.55+original.data[i+2]*.2)/255;const white=Math.max(0,(l-.72)/.28);for(let k=0;k<3;k++){if(t>=8){out.data[i+k]=Math.round(255*(.006+Math.pow(l,2)*.052));}else if(t===7){out.data[i+k]=Math.round(255*(rgb[k]*Math.pow(l,1.5)*.3+white*.045));}else{const base=rgb[k]*Math.pow(l,.8)*1.15;out.data[i+k]=Math.min(255,255*(base*(1-white)+white));}}out.data[i+3]=a;}
-   // Bake the fine silhouette rim and its halo once; no per-frame blur.
-   const rim=document.createElement('canvas');rim.width=rim.height=size;const rc=rim.getContext('2d'),edge=rc.createImageData(size,size),color=edgeColors[t];
-   for(let y=5;y<size-5;y++)for(let x=5;x<size-5;x++){
-    const i=(y*size+x)*4,a=out.data[i+3];let outer=a;
-    for(const [dx,dy] of rimOffsets)outer=Math.max(outer,out.data[((y+dy)*size+x+dx)*4+3]);
-    const alpha=Math.max(0,outer-a)*.95;if(alpha<1)continue;
-    edge.data[i]=color[0];edge.data[i+1]=color[1];edge.data[i+2]=color[2];edge.data[i+3]=alpha;
-   }
-   rc.putImageData(edge,0,0);
-   const faceted=document.createElement('canvas');faceted.width=faceted.height=size;faceted.getContext('2d').putImageData(out,0,0);
-   ctx.clearRect(0,0,size,size);ctx.save();ctx.shadowColor='rgb('+color.join(',')+')';ctx.shadowBlur=18;ctx.drawImage(rim,0,0);ctx.shadowBlur=8;ctx.drawImage(rim,0,0);ctx.restore();ctx.drawImage(faceted,0,0);
+ light.addColorStop(0,'rgba('+rgb+',.12)');light.addColorStop(.38,'rgba('+rgb+',.44)');light.addColorStop(.64,'rgba('+rgb+',.22)');light.addColorStop(1,'rgba('+rgb+',0)');
+ ctx.fillStyle=light;ctx.fillRect(0,0,96,96);return c;
+}));
+window.COREBALL_JEWELS=Array.from({length:10},()=>Array.from({length:4},()=>{const c=document.createElement('canvas');c.width=c.height=size;return c;}));
+function load(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Could not load '+src));image.src=src;});}
+function drawContained(ctx,image){const scale=Math.min(112/image.naturalWidth,112/image.naturalHeight),w=image.naturalWidth*scale,h=image.naturalHeight*scale;ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);}
+function drawTintedGem(ctx,image,tier){
+ const source=document.createElement('canvas');source.width=source.height=size;const sourceCtx=source.getContext('2d',{willReadFrequently:true});drawContained(sourceCtx,image);
+ const pixels=sourceCtx.getImageData(0,0,size,size),out=ctx.createImageData(size,size),tone=tierColors[tier];
+ for(let i=0;i<pixels.data.length;i+=4){
+  const alpha=pixels.data[i+3];if(!alpha)continue;
+  const light=(pixels.data[i]*.25+pixels.data[i+1]*.55+pixels.data[i+2]*.2)/255;
+  const highlight=Math.pow(Math.max(0,(light-.66)/.34),.72);
+  for(let channel=0;channel<3;channel++){
+   const coloured=tone[channel]*(.12+.98*Math.pow(light,.78));
+   out.data[i+channel]=Math.round(255*(coloured*(1-highlight)+highlight));
   }
+  out.data[i+3]=alpha;
  }
- resolve();};atlas.onerror=()=>reject(new Error('Gemstone artwork failed to load'));});
-atlas.src='./assets/jewels-v9.png';
+ ctx.putImageData(out,0,0);
+}
+window.COREBALL_ART_READY=Promise.all(names.map(name=>load('./assets/fal-gems/cutouts/'+name+'.png'))).then(images=>{
+ for(let tier=0;tier<window.COREBALL_JEWELS.length;tier++)for(let variant=0;variant<4;variant++){
+  const canvas=window.COREBALL_JEWELS[tier][variant],ctx=canvas.getContext('2d'),color=edgeColors[tier];
+  const gem=images[variants[tier][variant]];ctx.clearRect(0,0,size,size);ctx.save();ctx.shadowColor='rgb('+color.join(',')+')';ctx.shadowBlur=13;drawTintedGem(ctx,gem,tier);ctx.restore();drawTintedGem(ctx,gem,tier);
+ }
+}).catch(error=>{console.error(error);throw error;});
+document.title='COREBALL · CRYSTAL STORM V14.0';
+const subtitle=document.querySelector('.sub');if(subtitle)subtitle.textContent='CRYSTAL STORM · V14.0';
 })();
-

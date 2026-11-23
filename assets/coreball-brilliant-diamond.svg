@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".18" stop-color="#dff7ff"/><stop offset=".55" stop-color="#7ba1ff"/><stop offset="1" stop-color="#24306e"/></linearGradient>
+    <radialGradient id="crown" cx="42%" cy="12%" r="96%"><stop stop-color="#ffffff"/><stop offset=".18" stop-color="#d8eaff"/><stop offset=".52" stop-color="#9d91d7"/><stop offset="1" stop-color="#343466"/></radialGradient>
+    <filter id="halo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cut"><path d="M17 40 39 19 88 19 111 40 64 112Z"/></clipPath>
+  </defs>
+  <path d="M17 40 39 19 88 19 111 40 64 112Z" fill="#c7d8ff" opacity=".42" filter="url(#halo)"/>
+  <path d="M17 40 39 19 88 19 111 40 64 112Z" fill="url(#crown)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round"/>
+  <g clip-path="url(#cut)">
+    <path d="M39 19h49L80 39H48Z" fill="#fff" opacity=".9"/>
+    <path d="m17 40 22-21 9 20-17 15Z" fill="#c8eaff"/><path d="m111 40-23-21-8 20 17 15Z" fill="#a6c7ff"/>
+    <path d="M48 39h32L64 57Z" fill="#effdff"/><path d="m17 40 31-1-12 23Z" fill="#8ba7ee"/><path d="m111 40-31-1 12 23Z" fill="#6872c8"/>
+    <path d="m36 62 28-5-20 25Z" fill="#d5e9ff"/><path d="m92 62-28-5 20 25Z" fill="#b0bcf3"/>
+    <path d="m17 40 19 22 8 20L64 112Z" fill="#7988cf"/><path d="m111 40-19 22-8 20-20 30Z" fill="#5361b1"/>
+    <path d="m44 82 20-25v55Z" fill="#b5d3ff"/><path d="m84 82-20-25v55Z" fill="#7779c5"/>
+    <path d="M48 39 64 57 80 39 64 31Z" fill="#fff" opacity=".78"/>
+    <path d="m27 41 13-13 4 12-12 9Z" fill="#fff" opacity=".8"/><path d="m100 41-13-13-4 12 12 9Z" fill="#f7fbff" opacity=".62"/>
+    <path d="m49 22 25 0-11 11Z" fill="#fff" opacity=".9"/>
+    <path d="m51 41 9-4-5 13-10 4Z" fill="#fff" opacity=".62"/>
+  </g>
+  <path d="M17 40 39 19 88 19 111 40 64 112Z" fill="none" stroke="#f7ffff" stroke-opacity=".9" stroke-width="1"/>
+  <path d="M42 23h35" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".88"/>
+  <g fill="#fff" filter="url(#halo)"><path d="m18 25 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/><circle cx="110" cy="25" r="1.7"/></g>
+</svg>

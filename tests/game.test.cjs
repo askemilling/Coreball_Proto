@@ -15,7 +15,8 @@ const assert=require('node:assert/strict'),http=require('node:http'),fs=require(
  for(let i=0;i<535;i++)stepWorld(16.67);r.noEarlyFastTimeout=active;
  const progress={x:180,y:300,t:8,hp:1000,boss:true,dead:false};gems=[progress];hitGem(progress,1,true);for(let i=0;i<539;i++)stepWorld(16.67);r.hitRestartsClock=active&&wave===1;for(let i=0;i<65;i++)stepWorld(16.67);r.fastTimeout=!active&&wave===2&&!fastForward;
  reset();gems=[];rails=[];balls=[{x:180,y:CEILING+size+1,vx:0,vy:-5.6,live:true}];active=true;physics();r.flatCeiling=balls[0].vy>0&&balls[0].y>=CEILING+size;
- reset();let spawnCountsOk=true;let layoutOk=gems.every(g=>clearOfRails(g.x,g.y,g)&&g.y-gemRadius(g)>=CEILING),counts=[];
+ reset();const lowRail={x:180,y:FLOOR-4,len:72,angle:.32};const goneRail={x:180,y:FLOOR+20,len:72,angle:.32};r.platformCleanup=railOnBoard(lowRail)&&!railOnBoard(goneRail);
+ let spawnCountsOk=true;let layoutOk=gems.every(g=>clearOfRails(g.x,g.y,g)&&g.y-gemRadius(g)>=CEILING),counts=[];
  for(let i=0;i<20;i++){gems=gems.filter(g=>g.y<FLOOR-60);endShot();counts.push(gems.length);spawnCountsOk=spawnCountsOk&&gems.filter(g=>g.emerge>0).length===Math.min(55,32+Math.floor(wave/3));const bad=gems.filter(g=>!clearOfRails(g.x,g.y,g)||g.y-gemRadius(g)<CEILING||g.y+gemRadius(g)>=FLOOR);if(bad.length)throw Error('Layout '+JSON.stringify({wave,bad:bad.map(g=>({x:g.x,y:g.y,boss:g.boss,dist:rails.map(rail=>distanceToRail(g.x,g.y,rail))})),rails}));layoutOk=layoutOk&&gems.every(g=>clearOfRails(g.x,g.y,g)&&g.y-gemRadius(g)>=CEILING&&g.y+gemRadius(g)<FLOOR);for(let j=0;j<18;j++)advanceEffects();}
  r.railClearanceAndVisibility=layoutOk;r.waveSpawnCount=spawnCountsOk;r.goldSpawns=gems.some(g=>g.boss);r.spawnAnimationEnds=spawnFramesRemaining===0&&gems.every(g=>!g.emerge);reset();
 return r;});
