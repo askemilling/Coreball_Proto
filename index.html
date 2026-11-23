@@ -482,11 +482,11 @@ try{setup();}catch(error){lastError=error.message;software=true;available=true;h
  }
  function duckMusic(){if(!musicGain||!ctx)return;const base=musicVolume*.65,now=ctx.currentTime;musicGain.gain.cancelScheduledValues(now);musicGain.gain.setValueAtTime(Math.max(.0001,musicGain.gain.value),now);musicGain.gain.linearRampToValueAtTime(base*.58,now+.018);musicGain.gain.setTargetAtTime(base,now+.08,.2);}
  function playFallback(kind){const url=files[kind];if(!url||kind==='music'||document.hidden)return false;try{const audio=new Audio(url);audio.preload='auto';audio.volume=Math.min(1,(volumes[kind]||.35)*1.35);audio.addEventListener('ended',()=>audio.remove());const started=audio.play();if(started)started.catch(()=>{});return true;}catch{return false;}}
- function playNow(kind){
+ function playNow(kind,force=false){
   if(!unlocked||!ctx||ctx.state!=='running'||!buffers[kind]||document.hidden)return !buffers[kind]&&playFallback(kind);
   const now=ctx.currentTime;
-  if(limits[kind]&&now-lastPlayed[kind]<limits[kind])return false;
-  if((kind==='crystal'||kind==='hit')&&active.size>=12)return false;
+  if(!force&&limits[kind]&&now-lastPlayed[kind]<limits[kind])return false;
+  if(!force&&(kind==='crystal'||kind==='hit')&&active.size>=12)return false;
   lastPlayed[kind]=now;
   const source=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();source.buffer=buffers[kind];
   source.playbackRate.value=(kind==='crystal'||kind==='hit'||kind==='bosshit')?.91+Math.random()*.16:kind==='bomb'?.94+Math.random()*.09:kind==='boss'?.72+Math.random()*.08:1;
@@ -521,8 +521,15 @@ try{setup();}catch(error){lastError=error.message;software=true;available=true;h
   playNow(kind);
  }
  function playDirectSource(kind,boost=1){
-  const url=files[kind];if(!url||document.hidden)return false;
-  try{const audio=new Audio(url);audio.preload='auto';audio.volume=Math.min(1,(volumes[kind]||.44)*boost);audio.addEventListener('ended',()=>audio.remove());const started=audio.play();if(started)started.catch(()=>play(kind));return true;}catch{play(kind);return false;}
+  // Keep every sound in the one unlocked Web Audio graph. iOS can suspend or
+  // interrupt parallel HTMLAudioElement instances, which made music and SFX
+  // cut in and out during dense shots.
+  if(document.hidden)return false;
+  if(unlocked&&ctx?.state==='running'&&buffers[kind]){
+   const original=volumes[kind];volumes[kind]=Math.min(1,original*boost);
+   const played=playNow(kind,true);volumes[kind]=original;return played;
+  }
+  play(kind);return false;
  }
  function playTierCrush(tier){return playDirectSource('crystal'+Math.min(9,Math.max(0,tier|0)),1.55);}
  function playRejected(){return playDirectSource('hit',1.35);}
@@ -562,7 +569,7 @@ try{setup();}catch(error){lastError=error.message;software=true;available=true;h
  let previewTimer=[];
  async function preview(){previewTimer.forEach(clearTimeout);previewTimer=[];pending=[];if(lastError&&ctx){for(const [kind,url] of Object.entries(files))requests[kind]=requestSample(url);decodeJob=decodeSamples();}if(!await unlock())return;play('hit');previewTimer.push(setTimeout(()=>playTierCrush(0),1600),setTimeout(()=>play('upgrade'),4100),setTimeout(()=>play('superupgrade'),6800),setTimeout(()=>play('bomb'),9300));}
  for(const event of ['pointerdown','touchstart','touchend','keydown'])document.addEventListener(event,()=>{unlock();},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){pending=[];stopVoices();stopMusic();previewTimer.forEach(clearTimeout);previewTimer=[];if(silentMedia)silentMedia.pause();}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){pending=[];stopVoices();stopMusic();previewTimer.forEach(clearTimeout);previewTimer=[];if(silentMedia)silentMedia.pause();}else{unlock().then(()=>startMusic());}});
  window.COREBALL_AUDIO={unlock,play,playTierCrush,playRejected,playUpgrade,playSuperUpgrade,playExplosion,preview,toggleMusic,setMusicVolume,getMusicVolume:()=>musicVolume,diagnostics:()=>({state:ctx?.state||'locked',ready:unlocked,loaded:Object.keys(buffers),active:active.size,musicEnabled,musicVolume,musicPlaying:!!musicSource,counts:{...counts},lastError})};
 })();
 
@@ -673,7 +680,7 @@ canvas.addEventListener('lostpointercapture',e=>{if(aim&&e.pointerId===aim.point
 
 function shardsAt(x,y,t,count=9){const color=cols[t],burst=count>=9,total=burst?Math.ceil(count*1.45):count;for(let i=0;i<total;i++){const a=rand(0,Math.PI*2),v=burst?rand(2.5,6.5):rand(1,2.8),life=rand(18,34);shards.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,life,max:life,c:color,t,v:ri(0,4),angle:rand(0,Math.PI*2),spin:rand(-.28,.28),r:rand(.65,2.1),glint:i%3===0});}if(shards.length>420)shards.splice(0,shards.length-420)}
 function awardDestroyed(g){if(g.dead)return false;if(g.super){g.dead=true;gemLayerDirty=true;pendingSuper++;aim=null;rings.push({x:g.x,y:g.y,r:4,life:35});update();sound('upgrade');return true;}g.dead=true;gemLayerDirty=true;cleared++;rings.push({x:g.x,y:g.y,r:2,life:12,hit:true});shardsAt(g.x,g.y,g.boss?5:g.t,g.boss?35:11);const points=g.boss?250+(g.bossLevel||0)*50:reward(g.t);scoreTotal+=points;coins.push({x:g.x,y:g.y,vx:rand(-1,1),vy:-rand(1,2),v:points,life:0});return true}
-function hitGem(g,amount,fromBall=false){if(g.dead)return;g.hp-=amount;gemLayerDirty=true;fastNoHitMs=0;g.hitFlash=10;if(fromBall)g.cd=3;if(g.hp<=0)destroy(g);else{window.COREBALL_AUDIO.playRejected();shardsAt(g.x,g.y,g.boss?5:jewelTier(g),3);rings.push({x:g.x,y:g.y,r:3,life:7,hit:true});}}
+function hitGem(g,amount,fromBall=false){if(g.dead)return;if(g.bomb){g.hp=0;gemLayerDirty=true;fastNoHitMs=0;destroy(g);return;}g.hp-=amount;gemLayerDirty=true;fastNoHitMs=0;g.hitFlash=10;if(fromBall)g.cd=3;if(g.hp<=0)destroy(g);else{window.COREBALL_AUDIO.playRejected();shardsAt(g.x,g.y,g.boss?5:jewelTier(g),3);rings.push({x:g.x,y:g.y,r:3,life:7,hit:true});}}
 
 function pushGemUp(g){
  const target=Math.max(CEILING+gemRadius(g)+2,g.y-30),oldY=g.y;
